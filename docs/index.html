@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Thought — Commitment Triage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0d0f;
+      --surface:   #141618;
+      --border:    #252729;
+      --muted:     #3a3d42;
+      --text-dim:  #72767e;
+      --text-body: #c8cdd6;
+      --text-head: #edeef0;
+
+      --need:      #22c55e;
+      --need-bg:   #0d2318;
+      --need-dim:  #166534;
+
+      --defer:     #f59e0b;
+      --defer-bg:  #221a07;
+      --defer-dim: #92400e;
+
+      --want:      #60a5fa;
+      --want-bg:   #0d1c33;
+      --want-dim:  #1e40af;
+
+      --drop:      #6b7280;
+      --drop-bg:   #141618;
+      --drop-dim:  #374151;
+
+      --radius-sm: 6px;
+      --radius:    12px;
+      --radius-lg: 16px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-body);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 720px;
+      padding: 48px 24px 0;
+      text-align: center;
+    }
+
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg { width: 18px; height: 18px; color: var(--text-dim); }
+
+    .logo-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-body);
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 400;
+      color: var(--text-head);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--text-dim);
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      max-width: 480px;
+      margin: 0 auto 40px;
+    }
+
+    /* ── Main card ── */
+    main {
+      width: 100%;
+      max-width: 720px;
+      padding: 0 24px 80px;
+    }
+
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      color: var(--text-head);
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      transition: border-color 150ms ease;
+      min-height: 120px;
+    }
+
+    textarea::placeholder { color: var(--text-dim); }
+    textarea:focus { border-color: var(--muted); }
+
+    /* Capacity row */
+    .capacity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .capacity-label {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .capacity-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .step-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 100ms, color 100ms;
+    }
+
+    .step-btn:hover { background: var(--border); color: var(--text-head); }
+
+    .step-count {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-head);
+      min-width: 32px;
+      text-align: center;
+      line-height: 32px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .capacity-status {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .capacity-ok   { background: #0d2318; color: var(--need); }
+    .capacity-full { background: var(--defer-bg); color: var(--defer); }
+
+    /* Checkboxes */
+    .flags-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .flag-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flag-check input[type="checkbox"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--muted);
+      border-radius: 4px;
+      background: var(--bg);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 100ms, border-color 100ms;
+    }
+
+    .flag-check input[type="checkbox"]:checked {
+      background: var(--text-dim);
+      border-color: var(--text-dim);
+    }
+
+    .flag-check input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 6px;
+      height: 9px;
+      border: 2px solid var(--bg);
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .flag-text {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* Submit */
+    .submit-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: var(--text-head);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 22px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      transition: opacity 150ms, transform 100ms;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary svg { width: 15px; height: 15px; }
+
+    /* ── Verdict ── */
+    .verdict-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid;
+      padding: 24px;
+      display: none;
+      animation: fadeUp 220ms ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-card.visible { display: block; }
+
+    .verdict-card.need  { background: var(--need-bg);  border-color: var(--need-dim); }
+    .verdict-card.defer { background: var(--defer-bg); border-color: var(--defer-dim); }
+    .verdict-card.want  { background: var(--want-bg);  border-color: var(--want-dim); }
+    .verdict-card.drop  { background: var(--drop-bg);  border-color: var(--drop-dim); }
+
+    .verdict-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .verdict-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .need  .verdict-badge { background: #166534; color: var(--need); }
+    .defer .verdict-badge { background: #92400e; color: var(--defer); }
+    .want  .verdict-badge { background: #1e3a8a; color: var(--want); }
+    .drop  .verdict-badge { background: #374151; color: var(--drop); }
+
+    .verdict-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--text-head);
+      letter-spacing: -0.01em;
+    }
+
+    .verdict-reason {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-body);
+      margin-bottom: 16px;
+    }
+
+    .verdict-rule {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      border-left: 2px solid var(--muted);
+    }
+
+    .verdict-rule strong { color: var(--text-body); }
+
+    /* ── Flow trace ── */
+    .flow-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .flow-card.visible { display: block; }
+
+    .flow-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+    }
+
+    .flow-steps { display: flex; flex-direction: column; gap: 0; }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .flow-step:last-child { border-bottom: none; }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-dot.pass   { background: #0d2318; border: 1.5px solid var(--need-dim); }
+    .step-dot.fail   { background: var(--defer-bg); border: 1.5px solid var(--defer-dim); }
+    .step-dot.stop   { background: #1e1e1e; border: 1.5px solid var(--muted); }
+    .step-dot.skip   { background: transparent; border: 1.5px dashed var(--border); }
+
+    .step-dot svg { width: 10px; height: 10px; }
+    .step-dot.pass svg { color: var(--need); }
+    .step-dot.fail svg { color: var(--defer); }
+    .step-dot.stop svg { color: var(--text-dim); }
+
+    .step-content { flex: 1; }
+
+    .step-q {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-body);
+      margin-bottom: 2px;
+    }
+
+    .step-a {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .step-a.yes { color: var(--need); }
+    .step-a.no  { color: var(--defer); }
+    .step-a.skipped { color: var(--border); font-style: italic; }
+
+    /* ── Examples ── */
+    .examples-section {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+    }
+
+    .examples-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: border-color 150ms, color 150ms;
+    }
+
+    .chip:hover { border-color: var(--muted); color: var(--text-body); }
+
+    /* ── Reset ── */
+    .reset-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: color 150ms, background 150ms;
+    }
+
+    .btn-ghost:hover { color: var(--text-body); background: var(--surface); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding-top: 32px; }
+      .flags-row { flex-direction: column; gap: 10px; }
+      .capacity-row { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .verdict-card { animation: none; }
+      * { transition-duration: 0ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <div class="logo-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 2L9 16M2 9L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <span class="logo-name">Second Thought</span>
+  </div>
+
+  <h1>Before you say yes,<br /><em>let's make the call.</em></h1>
+  <p class="subtitle">Describe what you're thinking about committing to. One verdict comes back: NEED, DEFER, WANT, or DROP — and one reason.</p>
+</header>
+
+<main>
+  <!-- Input -->
+  <div class="input-card">
+    <label class="input-label" for="description">What are you considering?</label>
+    <textarea
+      id="description"
+      placeholder="e.g. There's a copywriting course I want to take. My landing page headline isn't converting but I'm not sure the course is the right fix. It costs $180 and would take about 3 weekends..."
+      rows="5"
+    ></textarea>
+
+    <div class="capacity-row">
+      <span class="capacity-label">Active open commitments right now</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="capacity-stepper">
+          <button class="step-btn" id="dec" aria-label="Decrease" onclick="adjustCount(-1)">−</button>
+          <div class="step-count" id="count-display">0</div>
+          <button class="step-btn" id="inc" aria-label="Increase" onclick="adjustCount(1)">+</button>
+        </div>
+        <span class="capacity-status capacity-ok" id="capacity-badge">Room available</span>
+      </div>
+    </div>
+
+    <div class="flags-row">
+      <label class="flag-check">
+        <input type="checkbox" id="flag-recur" />
+        <span class="flag-text">I've wanted this before and moved on</span>
+      </label>
+      <label class="flag-check">
+        <input type="checkbox" id="flag-indirect" />
+        <span class="flag-text">This adds a step before the real fix</span>
+      </label>
+      <label class="flag-check">
+        <input type="checkbox" id="flag-cost" />
+        <span class="flag-text">Cost isn't easily recoverable</span>
+      </label>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-primary" id="run-btn" onclick="runDecision()">
+        <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 7.5L12 7.5M8.5 4L12 7.5L8.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Run Second Thought
+      </button>
+    </div>
+  </div>
+
+  <!-- Verdict -->
+  <div class="verdict-card" id="verdict-card">
+    <div class="verdict-header">
+      <span class="verdict-badge" id="verdict-badge"></span>
+      <span class="verdict-title" id="verdict-title"></span>
+    </div>
+    <p class="verdict-reason" id="verdict-reason"></p>
+    <div class="verdict-rule" id="verdict-rule"></div>
+  </div>
+
+  <!-- Flow trace -->
+  <div class="flow-card" id="flow-card">
+    <div class="flow-title">Decision trace</div>
+    <div class="flow-steps" id="flow-steps"></div>
+  </div>
+
+  <!-- Reset -->
+  <div class="reset-row" id="reset-row" style="display:none;">
+    <button class="btn-ghost" onclick="resetForm()">← Start over</button>
+  </div>
+
+  <!-- Examples -->
+  <div class="examples-section" id="examples-section">
+    <div class="examples-title">Try an example</div>
+    <div class="example-chips">
+      <span class="chip" onclick="loadExample('youtube')">YouTube channel + editing course</span>
+      <span class="chip" onclick="loadExample('nocode')">No-code tool, no project yet</span>
+      <span class="chip" onclick="loadExample('copywriting')">Copywriting course, 2 open courses</span>
+      <span class="chip" onclick="loadExample('pm-tool')">Project management tool, missed deadline</span>
+    </div>
+  </div>
+</main>
+
+<script>
+  let activeCount = 0;
+
+  const EXAMPLES = {
+    youtube: {
+      text: "I want to start a YouTube channel about productivity. I've been thinking about it for two years. I found a course on video editing that's on sale for $89 and I think now's the time to finally do it.",
+      count: 0, recur: true, indirect: false, cost: false
+    },
+    nocode: {
+      text: "There's a no-code app builder I want to learn. I don't have a specific project for it right now but I think it could open up a lot of options for me in the future.",
+      count: 1, recur: false, indirect: false, cost: false
+    },
+    copywriting: {
+      text: "I want to take a copywriting course. I'm building a landing page for my consulting work and I keep rewriting the headline and not feeling confident about it. The course is $200 and about 6 hours.",
+      count: 2, recur: false, indirect: false, cost: false
+    },
+    'pm-tool': {
+      text: "I need a project management tool. I'm losing track of client deliverables — I missed a deadline last week and it cost me a client relationship. I've been managing in a notebook and it's not scaling. I'm looking at a $12/month tool that takes an hour to set up.",
+      count: 1, recur: false, indirect: false, cost: false
+    }
+  };
+
+  function loadExample(key) {
+    const ex = EXAMPLES[key];
+    document.getElementById('description').value = ex.text;
+    setCount(ex.count);
+    document.getElementById('flag-recur').checked    = ex.recur;
+    document.getElementById('flag-indirect').checked = ex.indirect;
+    document.getElementById('flag-cost').checked     = ex.cost;
+    resetVerdict();
+    document.getElementById('description').focus();
+  }
+
+  function setCount(n) {
+    activeCount = Math.max(0, Math.min(10, n));
+    document.getElementById('count-display').textContent = activeCount;
+    const badge = document.getElementById('capacity-badge');
+    if (activeCount >= 3) {
+      badge.className = 'capacity-status capacity-full';
+      badge.textContent = 'At capacity';
+    } else {
+      badge.className = 'capacity-status capacity-ok';
+      badge.textContent = 'Room available';
+    }
+  }
+
+  function adjustCount(delta) {
+    setCount(activeCount + delta);
+  }
+
+  function runDecision() {
+    const text     = document.getElementById('description').value.trim();
+    const recur    = document.getElementById('flag-recur').checked;
+    const indirect = document.getElementById('flag-indirect').checked;
+    const highCost = document.getElementById('flag-cost').checked;
+    const atCapacity = activeCount >= 3;
+
+    if (!text) {
+      document.getElementById('description').focus();
+      return;
+    }
+
+    // Check for a named gap in the text
+    const gapPhrases = [
+      'blocked', 'missing', 'broken', 'failing', 'lost', 'missed', 'can\'t',
+      'not scaling', 'cost me', 'losing track', 'can\'t convert', 'not converting',
+      'struggling', 'need to fix', 'problem', 'issue', 'gap'
+    ];
+    const hasNamedGap = gapPhrases.some(p => text.toLowerCase().includes(p));
+
+    // Decision flow — short-circuiting
+    let verdict, title, reason, triggeredRule;
+    const steps = [];
+
+    // Step 1: Recurrence
+    if (recur) {
+      verdict = 'drop';
+      title = 'You\'ve been here before.';
+      reason = 'This idea has appeared before and you moved on. Returning to it without a new, specific triggering event means the pattern is speaking, not the need. The idea isn\'t the answer — it never was.';
+      triggeredRule = 'Rule 1: Recurring ideas start with a much higher bar. A recurring idea needs a specific, different triggering event — not another sale, another social post, or the same restlessness.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'Yes', pass: false, terminal: true });
+    }
+    // Step 2: Capacity
+    else if (atCapacity) {
+      verdict = 'defer';
+      title = 'You\'re at capacity.';
+      reason = `You currently have ${activeCount} open commitments. Adding another doesn't create momentum — it compounds the pile. Scarcity of attention is a fact, not a feeling. Finish something first.`;
+      triggeredRule = 'Rule 2: 3+ active commitments → all new commitments go to DEFER until the count drops below 3.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'No', pass: true, terminal: false });
+      steps.push({ q: `Do you have 3+ active open commitments (currently ${activeCount})?`, a: 'Yes', pass: false, terminal: true });
+    }
+    // Step 3: Named gap
+    else if (!hasNamedGap) {
+      verdict = 'want';
+      title = 'No current gap identified.';
+      reason = 'You have capacity and this isn\'t a recurring idea — but there\'s no specific, observable problem in your current work that this fills directly. That makes it a want: genuine, valid, but not a need right now. Park it on your someday list and return when circumstances change.';
+      triggeredRule = 'Rule 3: No named current gap → WANT. Desire without a gap is desire.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'No', pass: true, terminal: false });
+      steps.push({ q: `Do you have 3+ active open commitments (currently ${activeCount})?`, a: 'No', pass: true, terminal: false });
+      steps.push({ q: 'Can you name the specific current gap this fills?', a: 'No gap found in your description', pass: false, terminal: true });
+    }
+    // Step 4: Indirect fix
+    else if (indirect) {
+      verdict = 'defer';
+      title = 'This adds a step, not removes one.';
+      reason = 'There\'s a real gap — but this doesn\'t fill it directly. It creates another project between you and the actual solution. Defer until you can take the direct path, or find a shorter route to the fix you need.';
+      triggeredRule = 'Rule 4: Indirect solutions → DEFER. You\'re adding a step, not removing one.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'No', pass: true, terminal: false });
+      steps.push({ q: `Do you have 3+ active open commitments?`, a: 'No', pass: true, terminal: false });
+      steps.push({ q: 'Can you name the specific current gap this fills?', a: 'Yes — gap detected', pass: true, terminal: false });
+      steps.push({ q: 'Does it fill that gap directly, or does it add a step?', a: 'Adds a step', pass: false, terminal: true });
+    }
+    // Step 5: Unrecoverable cost
+    else if (highCost) {
+      verdict = 'defer';
+      title = 'High-cost and this moment\'s clarity isn\'t enough.';
+      reason = 'There\'s a real gap and this fills it — but the cost isn\'t easily recoverable if you\'re wrong. That means this moment\'s excitement needs more evidence before it becomes a commitment. Revisit in 2 weeks with the same level of certainty.';
+      triggeredRule = 'Rule 5: High/unrecoverable cost → DEFER. High-cost irreversible decisions need more than this moment\'s clarity.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'No', pass: true, terminal: false });
+      steps.push({ q: `Do you have 3+ active open commitments?`, a: 'No', pass: true, terminal: false });
+      steps.push({ q: 'Can you name the specific current gap this fills?', a: 'Yes — gap detected', pass: true, terminal: false });
+      steps.push({ q: 'Does it fill that gap directly?', a: 'Yes', pass: true, terminal: false });
+      steps.push({ q: 'Is the cost recoverable if you\'re wrong?', a: 'No', pass: false, terminal: true });
+    }
+    // Step 5 pass: NEED
+    else {
+      verdict = 'need';
+      title = 'This looks like a real need.';
+      reason = 'There\'s a specific current gap, you have capacity, this fills it directly, the cost is recoverable, and it\'s not a recurring pattern. Proceed — but define done before you start. What\'s the minimum version that closes this gap?';
+      triggeredRule = 'Rule: All 5 checks passed → NEED. Proceed with a scope cap.';
+      steps.push({ q: 'Have you wanted this before and moved on?', a: 'No', pass: true, terminal: false });
+      steps.push({ q: `Do you have 3+ active open commitments?`, a: 'No', pass: true, terminal: false });
+      steps.push({ q: 'Can you name the specific current gap this fills?', a: 'Yes — gap detected', pass: true, terminal: false });
+      steps.push({ q: 'Does it fill that gap directly?', a: 'Yes', pass: true, terminal: false });
+      steps.push({ q: 'Is the cost recoverable if you\'re wrong?', a: 'Yes', pass: true, terminal: true });
+    }
+
+    showVerdict(verdict, title, reason, triggeredRule, steps);
+  }
+
+  function showVerdict(verdict, title, reason, rule, steps) {
+    // Verdict card
+    const card = document.getElementById('verdict-card');
+    card.className = `verdict-card visible ${verdict}`;
+
+    const labels = { need: 'NEED', defer: 'DEFER', want: 'WANT', drop: 'DROP' };
+    document.getElementById('verdict-badge').textContent = labels[verdict];
+    document.getElementById('verdict-title').textContent = title;
+    document.getElementById('verdict-reason').textContent = reason;
+    document.getElementById('verdict-rule').innerHTML = `<strong>Triggered:</strong> ${rule}`;
+
+    // Flow trace
+    const flowCard = document.getElementById('flow-card');
+    const flowSteps = document.getElementById('flow-steps');
+    flowSteps.innerHTML = '';
+
+    steps.forEach((s, i) => {
+      const dotClass = s.terminal
+        ? (s.pass ? 'stop' : 'fail')
+        : (s.pass ? 'pass' : 'fail');
+
+      const icon = s.pass && !s.terminal
+        ? `<svg viewBox="0 0 10 10" fill="none"><path d="M2 5.5L4 7.5L8 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        : s.terminal && s.pass
+        ? `<svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="2.5" fill="currentColor"/></svg>`
+        : `<svg viewBox="0 0 10 10" fill="none"><path d="M3 3L7 7M7 3L3 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+      const aClass = s.pass ? 'yes' : 'no';
+
+      flowSteps.innerHTML += `
+        <div class="flow-step">
+          <div class="step-dot ${dotClass}">${icon}</div>
+          <div class="step-content">
+            <div class="step-q">${i + 1}. ${s.q}</div>
+            <div class="step-a ${aClass}">→ ${s.a}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    flowCard.className = 'flow-card visible';
+    document.getElementById('reset-row').style.display = 'flex';
+    document.getElementById('examples-section').style.display = 'none';
+    document.getElementById('run-btn').disabled = true;
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetVerdict() {
+    document.getElementById('verdict-card').className = 'verdict-card';
+    document.getElementById('flow-card').className = 'flow-card';
+    document.getElementById('reset-row').style.display = 'none';
+    document.getElementById('examples-section').style.display = 'block';
+    document.getElementById('run-btn').disabled = false;
+  }
+
+  function resetForm() {
+    document.getElementById('description').value = '';
+    setCount(0);
+    document.getElementById('flag-recur').checked = false;
+    document.getElementById('flag-indirect').checked = false;
+    document.getElementById('flag-cost').checked = false;
+    resetVerdict();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
